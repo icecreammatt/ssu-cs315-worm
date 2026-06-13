@@ -72,9 +72,15 @@ bool ScreenImage::makeWormCell(int row, int col) {
   // if( isAMunchieCell( row, col ) ) // this needs to be fixed
   // std::cout << "increase length";
 
+  int val = screen[row][col];
   screen[row][col] = -1; // update screen with worm location
-  freePool[(screen[row][col])] = freePool[(freePoolIdx - 1)];
-  freePoolIdx--;
+
+  if (val < 2000) {
+    // It was a vacant cell index. Remove it from the pool by swapping with last.
+    freePool[val] = freePool[(freePoolIdx - 1)];
+    freePoolIdx--;
+  }
+
   return true;
 }
 
@@ -119,7 +125,7 @@ void ScreenImage::makeMunchieCell() {
 
   int randMunchie = (rand() % 9) + 1;
 
-  screen[row][col] = randMunchie; // random value between 0-9
+  screen[row][col] = 2000 + randMunchie; // random value between 2001-2009
   //  mvaddch( row, col, '4' );
   mvprintw(row, col, "%i", randMunchie);
 
@@ -136,7 +142,7 @@ int ScreenImage::getMunchieSize() {
   int row = munchie.getRow();
   int col = munchie.getColumn();
 
-  return screen[row][col];
+  return screen[row][col] - 2000;
 }
 
 bool ScreenImage::isUnused(int row, int col) { return false; }
