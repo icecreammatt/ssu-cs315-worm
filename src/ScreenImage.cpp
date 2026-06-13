@@ -4,25 +4,22 @@ ScreenImage::ScreenImage(int rows, int cols, WormBody *worm) {
   this->rows = rows;
   this->cols = cols;
 
-  int count = 0;
-
   // preload the grid with free spots
   freePoolIdx = 0;
-  for (int y = 1; y < rows; y++) {
+  for (int y = 0; y < rows; y++) { // Changed from 1 to 0
     for (int x = 0; x < cols; x++) {
-      if (y == 1 || y == rows - 1) {
+      if (y == 0 || y == rows - 1) { // Top and Bottom rows are walls
         screen[y][x] = -1;
         mvaddch(y, x, '#');
-      } else if (x == 0 || x == cols - 1) {
+      } else if (x == 0 || x == cols - 1) { // Left and Right columns are walls
         screen[y][x] = -1;
         mvaddch(y, x, '#');
       } else {
-        screen[y][x] = freePoolIdx; // set 1,1 = last idx
-        // count++;
+        screen[y][x] = freePoolIdx; 
         Cell temp(y, x);
-        freePool[freePoolIdx] = temp; // set free pool idx = screen x,y
+        freePool[freePoolIdx] = temp;
 
-        freePoolIdx++; // increment freePoolIdx
+        freePoolIdx++;
       }
     }
   }
@@ -30,6 +27,7 @@ ScreenImage::ScreenImage(int rows, int cols, WormBody *worm) {
 
   // LOOK AT ME
   // adjust free pool for worm
+
 
   // LOOK AT worm array and and find all of the existing cells
   // then take these and create worm cells using the screen make worm cell class
