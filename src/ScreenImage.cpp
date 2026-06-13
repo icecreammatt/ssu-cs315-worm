@@ -6,7 +6,7 @@ ScreenImage::ScreenImage(int rows, int cols, WormBody *worm) {
 
   // preload the grid with free spots
   freePoolIdx = 0;
-  for (int y = 0; y < rows; y++) { // Changed from 1 to 0
+  for (int y = 0; y < rows; y++) { // Corrected: Start at row 0 to include top row
     for (int x = 0; x < cols; x++) {
       if (y == 0 || y == rows - 1) { // Top and Bottom rows are walls
         screen[y][x] = -1;
@@ -121,10 +121,15 @@ void ScreenImage::makeMunchieCell() {
   int row = randCell.getRow();
   int col = randCell.getColumn();
 
+  // BUG FIX: Ensure we don't place a munchie on an existing wall or worm segment (-1)
+  if (screen[row][col] == -1) {
+    return; 
+  }
+
   int randMunchie = (rand() % 9) + 1;
 
-  screen[row][col] = 2000 + randMunchie; // random value between 2001-2009
-  //  mvaddch( row, col, '4' );
+  // BUG FIX: Use offset of 2000 to prevent data collision with freePool indices
+  screen[row][col] = 2000 + randMunchie; 
   mvprintw(row, col, "%i", randMunchie);
 
   // find random number between 0 and freePoolIdx
@@ -140,6 +145,7 @@ int ScreenImage::getMunchieSize() {
   int row = munchie.getRow();
   int col = munchie.getColumn();
 
+  // BUG FIX: Subtract offset to return correct size (1-9)
   return screen[row][col] - 2000;
 }
 
