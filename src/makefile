@@ -1,4 +1,4 @@
-compiler := $(COMPILER)
+compiler ?= g++
 
 worm: main.o game.o ScreenImage.o WormBody.o Cell.o getChar.o
 	$(compiler) -ggdb -o worm main.o game.o ScreenImage.o WormBody.o Cell.o getChar.o -lncurses
@@ -6,7 +6,7 @@ worm: main.o game.o ScreenImage.o WormBody.o Cell.o getChar.o
 main.o: main.cpp game.hpp ScreenImage.hpp Cell.hpp WormBody.hpp
 	$(compiler) -ggdb -c main.cpp
 
-ScreenImageImage.o: ScreenImage.hpp ScreenImage.cpp Cell.hpp WormBody.hpp
+ScreenImage.o: ScreenImage.hpp ScreenImage.cpp Cell.hpp WormBody.hpp
 	$(compiler) -ggdb -c ScreenImage.cpp -lncurses
 
 WormBody.o: WormBody.hpp WormBody.cpp Cell.hpp
