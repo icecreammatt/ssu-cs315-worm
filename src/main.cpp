@@ -100,20 +100,13 @@ bool logic(ScreenImage *screen, WormBody *worm, char moveDir, int &score,
 
   if (screen->isAMunchieCell(head)) {
     munchieFound = true;
-    // std::cout << "INCREASE\n";
+    int mSize = screen->getMunchieSize(); // Capture the size immediately!
 
-    //      Cell munchie;
-    //      munchie = screen->getMunchie();
-    //      int row = munchie.getRow();
-    //      int col = munchie.getColumn();
-
-    worm->increaseLength(screen->getMunchieSize());
-    score += screen->getMunchieSize();
+    worm->increaseLength(mSize);
+    score += mSize;
     mvaddstr(0, 70, "Score: ");
     mvprintw(0, 76, "%i", score);
     refresh();
-
-    // worm->increaseLength ( screen[ munchie.getRow(), munchie.getColumn() ] );
   }
 
   if (!(screen->makeWormCell(head))) {
