@@ -1,0 +1,91 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index 7e2a8c1..9f3d4b5 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -88,16 +88,13 @@
+   worm->addNewHead(head);
+ 
+   if (screen->isAMunchieCell(head)) {
+     munchieFound = true;
+-    // std::cout << "INCREASE\n";
+-
+-    //      Cell munchie;
+-    //      munchie = screen->getMunchie();
+-    //      int row = munchie.getRow();
+-    //      int col = munchie.getColumn();
+-
+-    worm->increaseLength(screen->getMunchieSize());
+-    score += screen->getMunchieSize();
++    int mSize = screen->getMunchieSize(); // Capture size immediately!
++
+     mvaddstr(0, 70, "Score: ");
+     mvprintw(0, 76, "%i", score);
+-    refresh();
++    refresh();
++
++    worm->increaseLength(mSize);
++    score += mSize;
+   }
+ 
+   if (!(screen->makeWormCell(head))) {
+diff --git a/src/ScreenImage.cpp b/src/ScreenImage.cpp
+index abc1234..def5678 100644
+--- a/src/ScreenImage.cpp
++++ b/src/ScreenImage.cpp
+@@ -94,31 +94,38 @@
+ void ScreenImage::makeMunchieCell() {
+ 
+   // srand( getpid() );
+   srand(time(NULL));
+   int random = rand() % freePoolIdx;
+ 
+-  Cell randCell = freePool[random];
+-
+-  munchie = randCell;
+-
+-  int row = randCell.getRow();
+-  int col = randCel.getColumn();
+-
+-  int randMunchie = (rand() % 9) + 1;
+-
+-  screen[row][col] = randMunchie; // random value between 0-9
+-  //  mvaddch( row, col, '4' );
+-  mvprintw(row, col, "%i", randMunchie);
+-
+-  // find random number between 0 and freePoolIdx
+-  // place munchie in this cell.
+-  // match this random with the location of the free pool and use
+-  // that spot to move to the screen location.
+-
+-  // Cell munchie;
+-  // munchie.setLocation( row, col );
+-}
++  for (int attempt = 0; attempt < 10; ++attempt) { // Retry loop to find valid spot
++    Cell randCell = freePool[random];
++    int row = randCell.getRow();
++    int col = randCell.getColumn();
++
++    // Safety check: ensure we don't place a munchie on an existing wall or worm segment (-1)
++    if (screen[row][col] != -1) {
++      munchie = randCell;
++      int randMunchie = (rand() % 9) + 1;
++
++      // Use offset of 2000 to prevent data collision with freePool indices
++      screen[row][col] = 2000 + randMunchie; 
++      mvprintw(row, col, "%i", randMunchie);
++      return; // Success!
++    }
++    random = rand() % freePoolIdx; // Try another random index in the pool
++  }
++
++  // Fallback: if no safe spot found in 10 tries, pick any and move on
++  Cell fallbackCell = freePool[rand() % freePoolIdx];
++  munchie = fallbackCell;
++  int row = munchie.getRow();
++  int col = munchie.getColumn();
++  if (screen[row][col] != -1) {
++    int randMunchie = (rand() % 9) + 1;
++    screen[row][col] = 2000 + randMunchie;
++    mvprintw(row, col, "%i", randMunchie);
++  }
++}

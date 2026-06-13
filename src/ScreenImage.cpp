@@ -114,31 +114,34 @@ void ScreenImage::makeMunchieCell() {
   srand(time(NULL));
   int random = rand() % freePoolIdx;
 
-  Cell randCell = freePool[random];
+  for (int attempt = 0; attempt < 10; ++attempt) { // Retry loop to find valid spot
+    Cell randCell = freePool[random];
+    int row = randCell.getRow();
+    int col = randCell.getColumn();
 
-  munchie = randCell;
+    // Safety check: ensure we don't place a munchie on an existing wall or worm segment (-1)
+    if (screen[row][col] != -1) {
+      munchie = randCell;
+      int randMunchie = (rand() % 9) + 1;
 
-  int row = randCell.getRow();
-  int col = randCell.getColumn();
-
-  // BUG FIX: Ensure we don't place a munchie on an existing wall or worm segment (-1)
-  if (screen[row][col] == -1) {
-    return; 
+      // Use offset of 2000 to prevent data collision with freePool indices
+      screen[row][col] = 2000 + randMunchie; 
+      mvprintw(row, col, "%i", randMunchie);
+      return; // Success!
+    }
+    random = rand() % freePoolIdx; // Try another random index in the pool
   }
 
-  int randMunchie = (rand() % 9) + 1;
-
-  // BUG FIX: Use offset of 2000 to prevent data collision with freePool indices
-  screen[row][col] = 2000 + randMunchie; 
-  mvprintw(row, col, "%i", randMunchie);
-
-  // find random number between 0 and freePoolIdx
-  // place munchie in this cell.
-  // match this random with the location of the free pool and use
-  // that spot to move to the screen location.
-
-  // Cell munchie;
-  // munchie.setLocation( row, col );
+  // Fallback: if no safe spot found in 10 tries, pick any and move on
+  Cell fallbackCell = freePool[rand() % freePoolIdx];
+  munchie = fallbackCell;
+  int row = munchie.getRow();
+  int col = munchie.getColumn();
+  if (screen[row][col] != -1) {
+    int randMunchie = (rand() % 9) + 1;
+    screen[row][col] = 2000 + randMunchie;
+    mvprintw(row, col, "%i", randMunchie);
+  }
 }
 
 int ScreenImage::getMunchieSize() {
